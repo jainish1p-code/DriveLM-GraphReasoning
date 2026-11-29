@@ -34,7 +34,7 @@ The failure case is selected by the largest gold-context improvement over predic
 
 ## Predicted-context error propagation
 
-- Frame: `data/carla/drivelm_carla_vqas/Town13/AccidentTwoWays/Route23_Rep0/0016.json`
+- Frame: `data/carla/drivelm_carla_vqas/Town13/AccidentTwoWays/Route23_Rep0/0017.json`
 - Target node: `6:0`
 - Parent QA nodes: 8
 - Image-only F1: `0.082`

@@ -170,7 +170,18 @@ def main() -> None:
         raise ValueError(f"No aligned rows found for category {args.category!r}")
 
     success = max(candidates, key=lambda row: row["gold_parent_f1"] - row["image_only_f1"])
-    failure = max(candidates, key=lambda row: row["gold_parent_f1"] - row["predicted_parent_f1"])
+    success_key = (success["index"], success["frame_json"], success["node_id"])
+    failure_candidates = [
+        row
+        for row in candidates
+        if (row["index"], row["frame_json"], row["node_id"]) != success_key
+    ]
+    if not failure_candidates:
+        raise ValueError("Could not select two distinct case-study frames")
+    failure = max(
+        failure_candidates,
+        key=lambda row: row["gold_parent_f1"] - row["predicted_parent_f1"],
+    )
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     cases = [

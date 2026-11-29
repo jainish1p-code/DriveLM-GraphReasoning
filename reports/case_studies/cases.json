@@ -18,7 +18,7 @@
   },
   {
     "label": "case_failure",
-    "frame_json": "data/carla/drivelm_carla_vqas/Town13/AccidentTwoWays/Route23_Rep0/0016.json",
+    "frame_json": "data/carla/drivelm_carla_vqas/Town13/AccidentTwoWays/Route23_Rep0/0017.json",
     "node_id": "6:0",
     "category": "brake",
     "question": "Does the ego vehicle need to brake? Why?",
