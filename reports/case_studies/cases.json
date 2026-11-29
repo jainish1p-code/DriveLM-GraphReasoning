@@ -1,0 +1,36 @@
+[
+  {
+    "label": "case_success",
+    "frame_json": "data/carla/drivelm_carla_vqas/Town13/AccidentTwoWays/Route23_Rep0/0016.json",
+    "node_id": "6:0",
+    "category": "brake",
+    "question": "Does the ego vehicle need to brake? Why?",
+    "reference": "The ego vehicle should stop because of the stop sign.",
+    "image_only_prediction": "There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle",
+    "predicted_parent_prediction": "There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle",
+    "gold_parent_prediction": "The ego vehicle should stop because of the stop sign.",
+    "image_only_f1": 0.0816326530612245,
+    "predicted_parent_f1": 0.0816326530612245,
+    "gold_parent_f1": 1.0,
+    "parent_count": 8,
+    "front_image": "reports/case_studies/figures/case_success_front.jpg",
+    "graph_image": "reports/case_studies/figures/case_success_graph.png"
+  },
+  {
+    "label": "case_failure",
+    "frame_json": "data/carla/drivelm_carla_vqas/Town13/AccidentTwoWays/Route23_Rep0/0016.json",
+    "node_id": "6:0",
+    "category": "brake",
+    "question": "Does the ego vehicle need to brake? Why?",
+    "reference": "The ego vehicle should stop because of the stop sign.",
+    "image_only_prediction": "There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle",
+    "predicted_parent_prediction": "There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle to brake. There is no reason for the ego vehicle",
+    "gold_parent_prediction": "The ego vehicle should stop because of the stop sign.",
+    "image_only_f1": 0.0816326530612245,
+    "predicted_parent_f1": 0.0816326530612245,
+    "gold_parent_f1": 1.0,
+    "parent_count": 8,
+    "front_image": "reports/case_studies/figures/case_failure_front.jpg",
+    "graph_image": "reports/case_studies/figures/case_failure_graph.png"
+  }
+]
