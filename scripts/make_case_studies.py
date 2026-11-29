@@ -8,6 +8,7 @@ import json
 import shutil
 from pathlib import Path
 
+from evaluate_action_metrics import normalize_action
 from make_report_figures import draw_graph, load_nodes, resolve_image
 
 
@@ -16,6 +17,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--image-only", type=Path, required=True)
     parser.add_argument("--predicted-parent", type=Path, required=True)
     parser.add_argument("--gold-parent", type=Path, required=True)
+    parser.add_argument("--parent-predictions", type=Path, required=True)
     parser.add_argument("--image-root", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -44,6 +46,13 @@ def key(row: dict) -> tuple:
     return row["index"], row["frame_json"], row["node_id"]
 
 
+def route_group(frame_json: str) -> str:
+    for part in Path(frame_json).parts:
+        if part.startswith("Route"):
+            return part
+    return frame_json
+
+
 def resolve_parents(frame_data: dict, target_node_id: str) -> tuple[dict, list[dict]]:
     rows, by_cluster = load_nodes(frame_data)
     target = next(row for row in rows if row["node_id"] == target_node_id)
@@ -60,6 +69,7 @@ def render_case(
     row: dict,
     image_root: Path,
     output_dir: Path,
+    parent_predictions: dict[tuple[str, str], str],
 ) -> dict:
     frame_path = Path(row["frame_json"])
     frame_data = json.loads(frame_path.read_text())
@@ -67,9 +77,33 @@ def render_case(
     front_path = resolve_image(frame_data["image_paths"]["CAM_FRONT"], image_root)
 
     front_output = output_dir / f"{label}_front.jpg"
-    graph_output = output_dir / f"{label}_graph.png"
+    gold_graph_output = output_dir / f"{label}_gold_graph.png"
+    predicted_graph_output = output_dir / f"{label}_predicted_graph.png"
     shutil.copy2(front_path, front_output)
-    draw_graph(target, parents, graph_output)
+
+    predicted_parents = []
+    for parent in parents:
+        predicted_parent = dict(parent)
+        prediction_key = (row["frame_json"], parent["node_id"])
+        predicted_parent["answer"] = parent_predictions.get(
+            prediction_key,
+            "[missing parent prediction]",
+        )
+        predicted_parent["predicted_context"] = True
+        predicted_parents.append(predicted_parent)
+
+    draw_graph(
+        target,
+        parents,
+        gold_graph_output,
+        title="Gold parent context — reference answers",
+    )
+    draw_graph(
+        target,
+        predicted_parents,
+        predicted_graph_output,
+        title="Predicted parent context — model-generated answers",
+    )
 
     return {
         "label": label,
@@ -84,9 +118,15 @@ def render_case(
         "image_only_f1": row["image_only_f1"],
         "predicted_parent_f1": row["predicted_parent_f1"],
         "gold_parent_f1": row["gold_parent_f1"],
+        "reference_action": row["reference_action"],
+        "image_only_action": row["image_only_action"],
+        "predicted_parent_action": row["predicted_parent_action"],
+        "gold_parent_action": row["gold_parent_action"],
         "parent_count": len(parents),
         "front_image": str(front_output),
-        "graph_image": str(graph_output),
+        "gold_graph_image": str(gold_graph_output),
+        "predicted_graph_image": str(predicted_graph_output),
+        "graph_image": str(predicted_graph_output if label == "case_failure" else gold_graph_output),
     }
 
 
@@ -121,7 +161,13 @@ def write_markdown(cases: list[dict], output: Path) -> None:
                 "",
                 "### QA graph",
                 "",
-                f"![QA graph](figures/{Path(case['graph_image']).name})",
+                f"**Gold parent answers:**  ",
+                "",
+                f"![Gold QA graph](figures/{Path(case['gold_graph_image']).name})",
+                "",
+                f"**Predicted parent answers:**  ",
+                "",
+                f"![Predicted QA graph](figures/{Path(case['predicted_graph_image']).name})",
                 "",
                 "### Model outputs",
                 "",
@@ -141,6 +187,10 @@ def main() -> None:
     image_rows = {key(row): row for row in load(args.image_only)}
     predicted_rows = {key(row): row for row in load(args.predicted_parent)}
     gold_rows = {key(row): row for row in load(args.gold_parent)}
+    parent_predictions = {
+        (row["frame_json"], row["node_id"]): row["prediction"]
+        for row in load(args.parent_predictions)
+    }
 
     common_keys = set(image_rows) & set(predicted_rows) & set(gold_rows)
     candidates = []
@@ -163,21 +213,78 @@ def main() -> None:
                 "image_only_f1": image["token_f1"],
                 "predicted_parent_f1": predicted["token_f1"],
                 "gold_parent_f1": gold["token_f1"],
+                "reference_action": normalize_action(image["question"], image["reference"]),
+                "image_only_action": normalize_action(image["question"], image["prediction"]),
+                "predicted_parent_action": normalize_action(
+                    image["question"], predicted["prediction"]
+                ),
+                "gold_parent_action": normalize_action(
+                    image["question"], gold["prediction"]
+                ),
             }
         )
 
     if not candidates:
         raise ValueError(f"No aligned rows found for category {args.category!r}")
 
-    success = max(candidates, key=lambda row: row["gold_parent_f1"] - row["image_only_f1"])
-    success_key = (success["index"], success["frame_json"], success["node_id"])
-    failure_candidates = [
+    action_recovery_cases = [
         row
         for row in candidates
+        if row["reference_action"] != "UNKNOWN"
+        and row["gold_parent_action"] == row["reference_action"]
+        and row["predicted_parent_action"] == row["reference_action"]
+        and row["image_only_action"] != row["reference_action"]
+    ]
+    successful_action_cases = [
+        row
+        for row in candidates
+        if row["reference_action"] != "UNKNOWN"
+        and row["gold_parent_action"] == row["reference_action"]
+        and row["predicted_parent_action"] == row["reference_action"]
+    ]
+    success_pool = action_recovery_cases or successful_action_cases or candidates
+    success = max(
+        success_pool,
+        key=lambda row: (
+            row["predicted_parent_f1"] - row["image_only_f1"],
+            row["gold_parent_f1"] - row["image_only_f1"],
+        ),
+    )
+    success_key = (success["index"], success["frame_json"], success["node_id"])
+    success_route = route_group(success["frame_json"])
+    action_failure_candidates = [
+        row
+        for row in candidates
+        if row["reference_action"] != "UNKNOWN"
+        and row["gold_parent_action"] == row["reference_action"]
+        and row["predicted_parent_action"] != row["reference_action"]
+        and row["image_only_action"] == row["reference_action"]
+    ]
+    if not action_failure_candidates:
+        action_failure_candidates = [
+            row
+            for row in candidates
+            if row["reference_action"] != "UNKNOWN"
+            and row["gold_parent_action"] == row["reference_action"]
+            and row["predicted_parent_action"] != row["reference_action"]
+        ]
+    failure_candidates = [
+        row
+        for row in action_failure_candidates
         if (row["index"], row["frame_json"], row["node_id"]) != success_key
+        and route_group(row["frame_json"]) != success_route
     ]
     if not failure_candidates:
-        raise ValueError("Could not select two distinct case-study frames")
+        failure_candidates = [
+            row
+            for row in action_failure_candidates
+            if (row["index"], row["frame_json"], row["node_id"]) != success_key
+        ]
+    if not failure_candidates:
+        raise ValueError(
+            "Could not find a case where predicted parent context changes the "
+            "final semantic action. Do not label the current examples as action failures."
+        )
     failure = max(
         failure_candidates,
         key=lambda row: row["gold_parent_f1"] - row["predicted_parent_f1"],
@@ -185,8 +292,8 @@ def main() -> None:
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     cases = [
-        render_case("case_success", success, args.image_root, args.output_dir),
-        render_case("case_failure", failure, args.image_root, args.output_dir),
+        render_case("case_success", success, args.image_root, args.output_dir, parent_predictions),
+        render_case("case_failure", failure, args.image_root, args.output_dir, parent_predictions),
     ]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(cases, indent=2, ensure_ascii=False) + "\n")
@@ -202,6 +309,10 @@ def main() -> None:
         print(f"Image-only F1: {case['image_only_f1']:.3f}")
         print(f"Predicted-parent F1: {case['predicted_parent_f1']:.3f}")
         print(f"Gold-parent F1: {case['gold_parent_f1']:.3f}")
+        print(f"Reference action: {case['reference_action']}")
+        print(f"Image-only action: {case['image_only_action']}")
+        print(f"Predicted-parent action: {case['predicted_parent_action']}")
+        print(f"Gold-parent action: {case['gold_parent_action']}")
         print(f"Front image: {case['front_image']}")
         print(f"Graph image: {case['graph_image']}")
 
