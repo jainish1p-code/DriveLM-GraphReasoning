@@ -1,0 +1,290 @@
+{
+  "recovery": {
+    "frame_json": "data/carla/drivelm_carla_vqas/Town13/AccidentTwoWays/Route23_Rep0/0010.json",
+    "image": "recovery_front.jpg",
+    "source_image": "data/pdm_lite/AccidentTwoWays/Route23_Rep0/rgb/0010.jpg",
+    "target_node_id": "1:1",
+    "target_question": "What should the ego vehicle do based on the stop sign?",
+    "reference_answer": "The ego vehicle should remain stopped and stay behind other vehicles that are standing at the stop sign.",
+    "reference_action": "STOP",
+    "direct_parents": [
+      {
+        "node_id": "1:0",
+        "task": "prediction",
+        "question": "Is the ego vehicle affected by a stop sign?",
+        "gold_answer": "Yes, the ego vehicle is affected by a stop sign, which has not been cleared yet.",
+        "predicted_answer": "Yes, the ego vehicle is affected by a stop sign, which has not been cleared yet. The ego vehicle is also affected by an upcoming junction, which has not been cleared yet. The ego vehicle is not affected by a stop sign at the upcoming junction. The ego vehicle is not affected by a stop sign. The ego vehicle is not affected by a stop sign. The ego vehicle is not affected by a stop sign. The ego vehicle is not affected by a stop sign."
+      }
+    ],
+    "planning_outputs": {
+      "corrected_image": {
+        "answer": "There is no stop sign affecting the ego vehicle.",
+        "action": "CONTINUE",
+        "token_f1": 0.3703703703703704,
+        "rouge_l": 0.2222222222222222
+      },
+      "corrected_predicted": {
+        "answer": "The ego vehicle should remain stopped and stay behind other vehicles that are standing at the stop sign.",
+        "action": "STOP",
+        "token_f1": 1.0,
+        "rouge_l": 1.0
+      },
+      "corrected_gold": {
+        "answer": "The ego vehicle should remain stopped and stay behind other vehicles that are standing at the stop sign.",
+        "action": "STOP",
+        "token_f1": 1.0,
+        "rouge_l": 1.0
+      }
+    }
+  },
+  "regression": {
+    "frame_json": "data/carla/drivelm_carla_vqas/Town13/AccidentTwoWays/Route23_Rep0/0019.json",
+    "image": "regression_front.jpg",
+    "source_image": "data/pdm_lite/AccidentTwoWays/Route23_Rep0/rgb/0019.jpg",
+    "target_node_id": "6:0",
+    "target_question": "Does the ego vehicle need to brake? Why?",
+    "reference_answer": "The ego vehicle should stop because of the stop sign.",
+    "reference_action": "STOP",
+    "direct_parents": [
+      {
+        "node_id": "1:1",
+        "task": "planning",
+        "question": "What should the ego vehicle do based on the stop sign?",
+        "gold_answer": "The ego vehicle should remain stopped.",
+        "predicted_answer": "The ego vehicle was affected by a stop sign, which has already been cleared. It can now continue driving. The ego vehicle should remain stopped. It should remain stopped. It should remain stopped. It should remain stopped. It should remain stopped. It should remain stopped. It should remain stopped. It should remain stopped. It should remain stopped. It should remain stopped. It should remain stopped. It should remain stopped. It should remain stopped. It should remain stopped. It should"
+      },
+      {
+        "node_id": "2:2",
+        "task": "planning",
+        "question": "What should the ego vehicle do based on the traffic light?",
+        "gold_answer": "There is no traffic light affecting the ego vehicle.",
+        "predicted_answer": "There is no traffic light affecting the ego vehicle. The ego vehicle was affected by a stop sign, which has already been cleared. The ego vehicle should continue driving."
+      },
+      {
+        "node_id": "3:5",
+        "task": "perception",
+        "question": "What lane marking is on the right side of the ego car?",
+        "gold_answer": "The lane marking on the right side of the ego car is a white solid lane.",
+        "predicted_answer": "The lane marking on the right side of the ego car is a white solid lane. The ego vehicle can not drive on the right side of the junction as it would collide with an oncoming vehicle. The ego vehicle can not drive on the left side of the junction as it would collide with a stop sign. The ego vehicle can not drive on the right side of the junction as it would collide with an oncoming vehicle. The ego vehicle can not drive on the left side of"
+      },
+      {
+        "node_id": "3:6",
+        "task": "perception",
+        "question": "Is there an obstacle on the current road?",
+        "gold_answer": "No, there is no obstacle on the current route.",
+        "predicted_answer": "No, there is no obstacle on the current route. However, there is an accident on the opposite side of the road. The road is blocked for oncoming traffic. The ego vehicle should remain stopped. The vehicle should remain stopped. The vehicle should remain stopped. The vehicle should remain stopped. The vehicle should remain stopped. The vehicle should remain stopped. The vehicle should remain stopped. The vehicle should remain stopped. The vehicle should remain stopped. The vehicle should remain stopped. The"
+      },
+      {
+        "node_id": "3:7",
+        "task": "perception",
+        "question": "What is the current speed limit?",
+        "gold_answer": "The current speed limit is 50 km/h.",
+        "predicted_answer": "The current speed limit is 50 km/h."
+      },
+      {
+        "node_id": "3:8",
+        "task": "prediction",
+        "question": "The ego vehicle wants to go right at the next intersection. Which lanes are important to watch out for?",
+        "gold_answer": "The ego vehicle should pay particular attention to traffic coming straight ahead from the left side of the intersection and to oncoming traffic turning left.",
+        "predicted_answer": "The ego vehicle should pay particular attention to traffic coming straight ahead from the left side of the intersection and to oncoming traffic turning left. The ego vehicle should pay particular attention to traffic turning left. The ego vehicle should pay particular attention to oncoming traffic turning right. The ego vehicle should pay particular attention to traffic turning left. The ego vehicle should pay particular attention to oncoming traffic turning right. The ego vehicle should pay particular attention to oncoming traffic turning left. The ego vehicle"
+      },
+      {
+        "node_id": "4:3",
+        "task": "prediction",
+        "question": "What is the moving status of the navy car that is to the front right of the ego vehicle?",
+        "gold_answer": "The navy car is driving.",
+        "predicted_answer": "The navy car is driving."
+      },
+      {
+        "node_id": "5:0",
+        "task": "perception",
+        "question": "How many pedestrians are there?",
+        "gold_answer": "There are no pedestrians.",
+        "predicted_answer": "There are no pedestrians."
+      }
+    ],
+    "planning_outputs": {
+      "corrected_image": {
+        "answer": "The ego vehicle should stop because it must stop at the stop sign.",
+        "action": "STOP",
+        "token_f1": 0.7826086956521738,
+        "rouge_l": 0.7826086956521738
+      },
+      "corrected_predicted": {
+        "answer": "The ego vehicle was affected by a stop sign, which has already been cleared. It can now continue driving.",
+        "action": "CONTINUE",
+        "token_f1": 0.3448275862068966,
+        "rouge_l": 0.3448275862068966
+      },
+      "corrected_gold": {
+        "answer": "The ego vehicle should stop because of the stop sign.",
+        "action": "STOP",
+        "token_f1": 1.0,
+        "rouge_l": 1.0
+      }
+    }
+  },
+  "recovery_alternate": {
+    "frame_json": "data/carla/drivelm_carla_vqas/Town13/AccidentTwoWays/Route23_Rep0/0012.json",
+    "image": "recovery_alternate_front.jpg",
+    "source_image": "data/pdm_lite/AccidentTwoWays/Route23_Rep0/rgb/0012.jpg",
+    "target_node_id": "1:1",
+    "target_question": "What should the ego vehicle do based on the stop sign?",
+    "reference_answer": "The ego vehicle should remain stopped and stay behind other vehicles that are standing at the stop sign.",
+    "reference_action": "STOP",
+    "direct_parents": [
+      {
+        "node_id": "1:0",
+        "task": "prediction",
+        "question": "Is the ego vehicle affected by a stop sign?",
+        "gold_answer": "Yes, the ego vehicle is affected by a stop sign, which has not been cleared yet.",
+        "predicted_answer": "Yes, the ego vehicle is affected by a stop sign, which has not been cleared yet. The ego vehicle was affected by a stop sign, which has not been cleared yet. The ego vehicle was affected by a stop sign, which has not been cleared yet. The ego vehicle was affected by a stop sign, which has not been cleared yet. The ego vehicle was affected by a stop sign, which has not been cleared yet. The ego vehicle was affected by a stop sign"
+      }
+    ],
+    "planning_outputs": {
+      "corrected_image": {
+        "answer": "There is no stop sign affecting the ego vehicle.",
+        "action": "CONTINUE",
+        "token_f1": 0.3703703703703704,
+        "rouge_l": 0.2222222222222222
+      },
+      "corrected_predicted": {
+        "answer": "The ego vehicle should remain stopped and stay behind other vehicles that are standing at the stop sign.",
+        "action": "STOP",
+        "token_f1": 1.0,
+        "rouge_l": 1.0
+      },
+      "corrected_gold": {
+        "answer": "The ego vehicle should remain stopped and stay behind other vehicles that are standing at the stop sign.",
+        "action": "STOP",
+        "token_f1": 1.0,
+        "rouge_l": 1.0
+      }
+    }
+  },
+  "regression_same_question": {
+    "frame_json": "data/carla/drivelm_carla_vqas/Town13/AccidentTwoWays/Route23_Rep0/0015.json",
+    "image": "regression_same_question_front.jpg",
+    "source_image": "data/pdm_lite/AccidentTwoWays/Route23_Rep0/rgb/0015.jpg",
+    "target_node_id": "1:1",
+    "target_question": "What should the ego vehicle do based on the stop sign?",
+    "reference_answer": "The ego vehicle should remain stopped.",
+    "reference_action": "STOP",
+    "direct_parents": [
+      {
+        "node_id": "1:0",
+        "task": "prediction",
+        "question": "Is the ego vehicle affected by a stop sign?",
+        "gold_answer": "Yes, the ego vehicle is affected by a stop sign, which has not been cleared yet.",
+        "predicted_answer": "Yes, the ego vehicle was affected by a stop sign, which has already been cleared. The ego vehicle was also affected by an upcoming stop sign, which has not been cleared yet. The ego vehicle is not affected by any stop signs that are not affecting it. The ego vehicle is not affected by any stop signs that are not affecting it. The ego vehicle is not affected by any stop signs that are not affecting it. The ego vehicle is not affected by any stop signs that"
+      }
+    ],
+    "planning_outputs": {
+      "corrected_image": {
+        "answer": "The ego vehicle should remain stopped.",
+        "action": "STOP",
+        "token_f1": 1.0,
+        "rouge_l": 1.0
+      },
+      "corrected_predicted": {
+        "answer": "The ego vehicle was affected by a stop sign, which has already been cleared.",
+        "action": "CONTINUE",
+        "token_f1": 0.3,
+        "rouge_l": 0.3
+      },
+      "corrected_gold": {
+        "answer": "The ego vehicle should remain stopped and stay behind other vehicles that are standing at the stop sign.",
+        "action": "STOP",
+        "token_f1": 0.5,
+        "rouge_l": 0.5
+      }
+    }
+  },
+  "regression_other_route": {
+    "frame_json": "data/carla/drivelm_carla_vqas/Town13/AccidentTwoWays/Route14_Rep0/0029.json",
+    "image": "regression_other_route_front.jpg",
+    "source_image": "data/pdm_lite/AccidentTwoWays/Route14_Rep0/rgb/0029.jpg",
+    "target_node_id": "6:0",
+    "target_question": "Does the ego vehicle need to brake? Why?",
+    "reference_answer": "The ego vehicle should stop because it must invade the opposite lane, which is occupied, in order to bypass the accident.",
+    "reference_action": "STOP",
+    "direct_parents": [
+      {
+        "node_id": "1:1",
+        "task": "planning",
+        "question": "What should the ego vehicle do based on the stop sign?",
+        "gold_answer": "There is no stop sign affecting the ego vehicle.",
+        "predicted_answer": "There is no stop sign affecting the ego vehicle. The ego vehicle can continue driving. The vehicle in front of the ego vehicle is not affected by a stop sign either. The ego vehicle should keep driving. It is not expected to change lanes. It is not expected to change its speed. The ego vehicle should keep driving. It is not expected to change lanes. It is not expected to change its speed. The ego vehicle should keep driving. It is not expected to change lanes"
+      },
+      {
+        "node_id": "2:2",
+        "task": "planning",
+        "question": "What should the ego vehicle do based on the traffic light?",
+        "gold_answer": "There is no traffic light affecting the ego vehicle.",
+        "predicted_answer": "There is no traffic light affecting the ego vehicle. The ego vehicle should keep driving. It should pay attention to the vehicle in front of it. The ego vehicle should also pay attention to the vehicles in the junction. The ego vehicle should pay attention to the road. The ego vehicle should pay attention to the vehicles in the junction. The ego vehicle should pay attention to the road. The ego vehicle should pay attention to the vehicles in the junction. The ego vehicle should pay attention to"
+      },
+      {
+        "node_id": "3:5",
+        "task": "perception",
+        "question": "What lane marking is on the right side of the ego car?",
+        "gold_answer": "The lane marking on the right side of the ego car is a white solid lane.",
+        "predicted_answer": "The lane marking on the right side of the ego car is a white solid lane. It is not on the same lane as the other vehicles. The ego vehicle is on the same lane as the black car. The lane marking on the left side of the ego car is a white solid lane. The lane marking on the opposite side of the road is a white solid lane. The lane marking on the same side of the road is a white solid lane. The lane marking on the"
+      },
+      {
+        "node_id": "3:6",
+        "task": "perception",
+        "question": "Is there an obstacle on the current road?",
+        "gold_answer": "Yes, there is an accident on the current road.",
+        "predicted_answer": "No, there is no obstacle on the current route. However, there is an accident on the opposite side of the road. The vehicle should remain on the same road and continue driving. The vehicle should be careful not to crash into the accident. The vehicle should also be careful not to crash into the accident on the opposite side of the road. The vehicle should also be careful not to crash into the accident on the opposite side of the road. The vehicle should also be careful not"
+      },
+      {
+        "node_id": "3:7",
+        "task": "perception",
+        "question": "What is the current speed limit?",
+        "gold_answer": "The current speed limit is 100 km/h.",
+        "predicted_answer": "The current speed limit is 100 km/h."
+      },
+      {
+        "node_id": "3:8",
+        "task": "prediction",
+        "question": "The ego vehicle wants to follow the road. Which lanes are important to watch out for?",
+        "gold_answer": "The ego vehicle should watch out for traffic coming from the oncoming lane.",
+        "predicted_answer": "The ego vehicle should watch out for traffic coming from the oncoming lane. The ego vehicle should also keep a safe distance from other vehicles in the junction. The ego vehicle should also watch out for the yellow truck in the same junction. The ego vehicle should watch out for the yellow truck in the junction. The ego vehicle should watch out for the yellow truck in the junction. The ego vehicle should watch out for the yellow truck in the junction. The ego vehicle should watch out for"
+      },
+      {
+        "node_id": "4:3",
+        "task": "planning",
+        "question": "The ego vehicle follows the road. Is the black police car that is to the front of the ego vehicle potentially crossing the path of the ego vehicle?",
+        "gold_answer": "No, the black police car is not crossing paths with the ego vehicle.",
+        "predicted_answer": "Yes, the black police car is right to the front of the ego vehicle, so the ego vehicle should pay attention to not crash into it. The ego vehicle is not crossing paths with any other vehicles. The ego vehicle is not expected to change lanes. The ego vehicle should remain in the same lane. The ego vehicle should remain in the same lane. The ego vehicle should remain in the same lane. The ego vehicle should remain in the same lane. The ego vehicle should remain"
+      },
+      {
+        "node_id": "5:0",
+        "task": "perception",
+        "question": "How many pedestrians are there?",
+        "gold_answer": "There are no pedestrians.",
+        "predicted_answer": "There are no pedestrians."
+      }
+    ],
+    "planning_outputs": {
+      "corrected_image": {
+        "answer": "The ego vehicle should stop because it must invade the opposite lane, which is occupied, in order to bypass the accident.",
+        "action": "STOP",
+        "token_f1": 1.0,
+        "rouge_l": 1.0
+      },
+      "corrected_predicted": {
+        "answer": "There is no reason for the ego vehicle to brake.",
+        "action": "CONTINUE",
+        "token_f1": 0.3225806451612903,
+        "rouge_l": 0.25806451612903225
+      },
+      "corrected_gold": {
+        "answer": "The ego vehicle should stop because it must invade the opposite lane, which is occupied, in order to bypass the accident.",
+        "action": "STOP",
+        "token_f1": 1.0,
+        "rouge_l": 1.0
+      }
+    }
+  }
+}

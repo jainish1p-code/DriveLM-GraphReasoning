@@ -22,6 +22,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--category", default="brake")
+    parser.add_argument("--num-cases", type=int, default=5)
     return parser.parse_args()
 
 
@@ -126,7 +127,11 @@ def render_case(
         "front_image": str(front_output),
         "gold_graph_image": str(gold_graph_output),
         "predicted_graph_image": str(predicted_graph_output),
-        "graph_image": str(predicted_graph_output if label == "case_failure" else gold_graph_output),
+        "graph_image": str(
+            predicted_graph_output
+            if label.startswith("case_failure")
+            else gold_graph_output
+        ),
     }
 
 
@@ -139,7 +144,11 @@ def write_markdown(cases: list[dict], output: Path) -> None:
         "",
     ]
     for case in cases:
-        label = "Successful graph assistance" if case["label"] == "case_success" else "Predicted-context error propagation"
+        label = (
+            "Successful graph assistance"
+            if case["label"].startswith("case_success")
+            else "Predicted-context error propagation"
+        )
         lines.extend(
             [
                 f"## {label}",
@@ -150,6 +159,10 @@ def write_markdown(cases: list[dict], output: Path) -> None:
                 f"- Image-only F1: `{case['image_only_f1']:.3f}`",
                 f"- Predicted-parent F1: `{case['predicted_parent_f1']:.3f}`",
                 f"- Gold-parent F1: `{case['gold_parent_f1']:.3f}`",
+                f"- Reference action: `{case['reference_action']}`",
+                f"- Image-only action: `{case['image_only_action']}`",
+                f"- Predicted-parent action: `{case['predicted_parent_action']}`",
+                f"- Gold-parent action: `{case['gold_parent_action']}`",
                 "",
                 f"**Question:** {case['question']}",
                 "",
@@ -227,6 +240,9 @@ def main() -> None:
     if not candidates:
         raise ValueError(f"No aligned rows found for category {args.category!r}")
 
+    if args.num_cases < 1:
+        raise ValueError("--num-cases must be at least 1")
+
     action_recovery_cases = [
         row
         for row in candidates
@@ -243,15 +259,42 @@ def main() -> None:
         and row["predicted_parent_action"] == row["reference_action"]
     ]
     success_pool = action_recovery_cases or successful_action_cases or candidates
-    success = max(
+    success_pool = sorted(
         success_pool,
         key=lambda row: (
             row["predicted_parent_f1"] - row["image_only_f1"],
             row["gold_parent_f1"] - row["image_only_f1"],
         ),
+        reverse=True,
     )
-    success_key = (success["index"], success["frame_json"], success["node_id"])
-    success_route = route_group(success["frame_json"])
+
+    def select_distinct(rows: list[dict], count: int, excluded_keys=None, excluded_routes=None):
+        excluded_keys = excluded_keys or set()
+        excluded_routes = excluded_routes or set()
+        selected = []
+        selected_keys = set(excluded_keys)
+        selected_routes = set(excluded_routes)
+        for prefer_new_route in (True, False):
+            for row in rows:
+                row_key = (row["index"], row["frame_json"], row["node_id"])
+                row_route = route_group(row["frame_json"])
+                if row_key in selected_keys:
+                    continue
+                if prefer_new_route and row_route in selected_routes:
+                    continue
+                selected.append(row)
+                selected_keys.add(row_key)
+                selected_routes.add(row_route)
+                if len(selected) >= count:
+                    return selected
+        return selected
+
+    successes = select_distinct(success_pool, args.num_cases)
+    success_keys = {
+        (row["index"], row["frame_json"], row["node_id"])
+        for row in successes
+    }
+    success_routes = {route_group(row["frame_json"]) for row in successes}
     action_failure_candidates = [
         row
         for row in candidates
@@ -268,33 +311,47 @@ def main() -> None:
             and row["gold_parent_action"] == row["reference_action"]
             and row["predicted_parent_action"] != row["reference_action"]
         ]
-    failure_candidates = [
-        row
-        for row in action_failure_candidates
-        if (row["index"], row["frame_json"], row["node_id"]) != success_key
-        and route_group(row["frame_json"]) != success_route
-    ]
-    if not failure_candidates:
-        failure_candidates = [
-            row
-            for row in action_failure_candidates
-            if (row["index"], row["frame_json"], row["node_id"]) != success_key
-        ]
-    if not failure_candidates:
+    if not action_failure_candidates:
         raise ValueError(
             "Could not find a case where predicted parent context changes the "
             "final semantic action. Do not label the current examples as action failures."
         )
-    failure = max(
-        failure_candidates,
+    failure_pool = sorted(
+        action_failure_candidates,
         key=lambda row: row["gold_parent_f1"] - row["predicted_parent_f1"],
+        reverse=True,
     )
+    failures = select_distinct(
+        failure_pool,
+        args.num_cases,
+        excluded_keys=success_keys,
+        excluded_routes=success_routes,
+    )
+    if not failures:
+        raise ValueError("Could not select distinct failure cases")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    cases = [
-        render_case("case_success", success, args.image_root, args.output_dir, parent_predictions),
-        render_case("case_failure", failure, args.image_root, args.output_dir, parent_predictions),
-    ]
+    cases = []
+    for index, row in enumerate(successes, start=1):
+        cases.append(
+            render_case(
+                f"case_success_{index:02d}",
+                row,
+                args.image_root,
+                args.output_dir,
+                parent_predictions,
+            )
+        )
+    for index, row in enumerate(failures, start=1):
+        cases.append(
+            render_case(
+                f"case_failure_{index:02d}",
+                row,
+                args.image_root,
+                args.output_dir,
+                parent_predictions,
+            )
+        )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(cases, indent=2, ensure_ascii=False) + "\n")
     markdown_path = args.output.with_suffix(".md")

@@ -1,0 +1,18 @@
+{
+  "parents_control": {
+    "n": 284,
+    "nonblank_references": 284,
+    "token_f1": 0.8748196688561292,
+    "rouge_l": 0.8704748727981229,
+    "exact_match": 0.6267605633802817,
+    "repeated_sentence": 0
+  },
+  "parents_corrected": {
+    "n": 284,
+    "nonblank_references": 284,
+    "token_f1": 0.9295427657335985,
+    "rouge_l": 0.9258874614805072,
+    "exact_match": 0.7711267605633803,
+    "repeated_sentence": 0
+  }
+}

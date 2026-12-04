@@ -1,0 +1,98 @@
+{
+  "scope": "Original-mask planner with the contradiction-aware action audit",
+  "conditions": {
+    "all_predicted_parents": {
+      "planning_questions": 3673,
+      "token_f1": 0.4422755160900612,
+      "rouge_l": 0.439700132882789,
+      "action_questions": 2528,
+      "correct_actions": 1565,
+      "action_accuracy": 0.6190664556962026,
+      "action_macro_f1": 0.38872221785645694,
+      "action_by_category": {
+        "brake": {
+          "n": 632,
+          "accuracy": 0.058544303797468354,
+          "mapped_prediction_coverage": 0.11867088607594936
+        },
+        "lane_or_center": {
+          "n": 632,
+          "accuracy": 0.4825949367088608,
+          "mapped_prediction_coverage": 0.9098101265822784
+        },
+        "stop_sign": {
+          "n": 632,
+          "accuracy": 0.9731012658227848,
+          "mapped_prediction_coverage": 1.0
+        },
+        "traffic_light": {
+          "n": 632,
+          "accuracy": 0.9620253164556962,
+          "mapped_prediction_coverage": 1.0
+        }
+      }
+    },
+    "top4_original_graph_order": {
+      "planning_questions": 3673,
+      "token_f1": 0.46106548056127106,
+      "rouge_l": 0.45668182593715567,
+      "action_questions": 2528,
+      "correct_actions": 1658,
+      "action_accuracy": 0.6558544303797469,
+      "action_macro_f1": 0.4682590717851439,
+      "action_by_category": {
+        "brake": {
+          "n": 632,
+          "accuracy": 0.20569620253164558,
+          "mapped_prediction_coverage": 0.4430379746835443
+        },
+        "lane_or_center": {
+          "n": 632,
+          "accuracy": 0.4825949367088608,
+          "mapped_prediction_coverage": 0.9098101265822784
+        },
+        "stop_sign": {
+          "n": 632,
+          "accuracy": 0.9731012658227848,
+          "mapped_prediction_coverage": 1.0
+        },
+        "traffic_light": {
+          "n": 632,
+          "accuracy": 0.9620253164556962,
+          "mapped_prediction_coverage": 1.0
+        }
+      }
+    },
+    "threshold_gate": {
+      "planning_questions": 3673,
+      "token_f1": 0.4685482985359965,
+      "rouge_l": 0.4643122764139612,
+      "action_questions": 2528,
+      "correct_actions": 1510,
+      "action_accuracy": 0.5973101265822784,
+      "action_macro_f1": 0.43450547023628266,
+      "action_by_category": {
+        "brake": {
+          "n": 632,
+          "accuracy": 0.15664556962025317,
+          "mapped_prediction_coverage": 0.3212025316455696
+        },
+        "lane_or_center": {
+          "n": 632,
+          "accuracy": 0.4825949367088608,
+          "mapped_prediction_coverage": 0.9113924050632911
+        },
+        "stop_sign": {
+          "n": 632,
+          "accuracy": 0.7943037974683544,
+          "mapped_prediction_coverage": 1.0
+        },
+        "traffic_light": {
+          "n": 632,
+          "accuracy": 0.9556962025316456,
+          "mapped_prediction_coverage": 1.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "planning_questions": 84,
+  "route_groups": 7,
+  "token_f1_delta": -0.004175736955449859,
+  "action_questions": 63,
+  "action_gains": 0,
+  "action_losses": 0,
+  "action_accuracy_delta": 0.0,
+  "exploratory_route_sign_flip_p": {
+    "token_f1": 0.75,
+    "action_accuracy": 1
+  },
+  "by_route": {
+    "Route13": {
+      "n": 12,
+      "f1_sum": 0.09045439945270173,
+      "action_n": 7,
+      "action_gains": 0,
+      "action_losses": 0,
+      "token_f1_delta": 0.007537866621058477
+    },
+    "Route14": {
+      "n": 12,
+      "f1_sum": -0.415341117771387,
+      "action_n": 12,
+      "action_gains": 0,
+      "action_losses": 0,
+      "token_f1_delta": -0.03461175981428225
+    },
+    "Route18": {
+      "n": 12,
+      "f1_sum": 0.21142857142857147,
+      "action_n": 9,
+      "action_gains": 0,
+      "action_losses": 0,
+      "token_f1_delta": 0.01761904761904762
+    },
+    "Route23": {
+      "n": 12,
+      "f1_sum": 0.342968637086284,
+      "action_n": 10,
+      "action_gains": 0,
+      "action_losses": 0,
+      "token_f1_delta": 0.028580719757190332
+    },
+    "Route25": {
+      "n": 12,
+      "f1_sum": -0.686413068416464,
+      "action_n": 8,
+      "action_gains": 0,
+      "action_losses": 0,
+      "token_f1_delta": -0.05720108903470533
+    },
+    "Route3": {
+      "n": 12,
+      "f1_sum": -0.04373647591464436,
+      "action_n": 9,
+      "action_gains": 0,
+      "action_losses": 0,
+      "token_f1_delta": -0.003644706326220363
+    },
+    "Route9": {
+      "n": 12,
+      "f1_sum": 0.14987714987714995,
+      "action_n": 8,
+      "action_gains": 0,
+      "action_losses": 0,
+      "token_f1_delta": 0.012489762489762496
+    }
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "planning_control": {
+    "settings": {
+      "manifest": "data/manifests/planning_validation.jsonl",
+      "parent_predictions": "reports/carla_parent_eos_pilot_clean/parents_control.jsonl",
+      "context": "predicted",
+      "all_rows": false,
+      "paired_dedup": false,
+      "adapter": "checkpoints/planning-eos-corrected-100",
+      "model": "Qwen/Qwen2-VL-7B-Instruct",
+      "seed": 42,
+      "per_route": 12,
+      "max_new_tokens": 96,
+      "image_size": 448
+    },
+    "n": 84,
+    "changed_prompts": 0,
+    "raw": {
+      "token_f1": 0.7335853056178745,
+      "rouge_l": 0.7197212188790606,
+      "repeated_sentence": 0,
+      "generated_tokens": 16.202380952380953,
+      "stop_reasons": {
+        "eos": 84
+      },
+      "action_n": 63,
+      "action_accuracy": 0.5714285714285714,
+      "action_macro_f1": 0.2823529411764706,
+      "action_unknown": 0,
+      "action_by_category": {
+        "brake": {
+          "n": 20,
+          "accuracy": 0.25,
+          "mapped_prediction_coverage": 1.0
+        },
+        "lane_or_center": {
+          "n": 19,
+          "accuracy": 0.3684210526315789,
+          "mapped_prediction_coverage": 1.0
+        },
+        "stop_sign": {
+          "n": 12,
+          "accuracy": 1.0,
+          "mapped_prediction_coverage": 1.0
+        },
+        "traffic_light": {
+          "n": 12,
+          "accuracy": 1.0,
+          "mapped_prediction_coverage": 1.0
+        }
+      },
+      "action_by_class": {
+        "STOP": {
+          "support": 5,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4
+        },
+        "BRAKE": {
+          "support": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "CONTINUE": {
+          "support": 42,
+          "precision": 0.7209302325581395,
+          "recall": 0.7380952380952381,
+          "f1": 0.7294117647058824
+        },
+        "TURN_OR_LANE_CHANGE": {
+          "support": 12,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "action_flags": {}
+    },
+    "token_f1_by_category": {
+      "brake": 0.47335151327960673,
+      "lane_or_center": 0.585812356979405,
+      "other_planning": 0.8106524106524107,
+      "stop_sign": 1.0,
+      "traffic_light": 1.0
+    }
+  },
+  "planning_corrected": {
+    "settings": {
+      "manifest": "data/manifests/planning_validation.jsonl",
+      "parent_predictions": "reports/carla_parent_eos_pilot_clean/parents_corrected.jsonl",
+      "context": "predicted",
+      "all_rows": false,
+      "paired_dedup": false,
+      "adapter": "checkpoints/planning-eos-corrected-100",
+      "model": "Qwen/Qwen2-VL-7B-Instruct",
+      "seed": 42,
+      "per_route": 12,
+      "max_new_tokens": 96,
+      "image_size": 448
+    },
+    "n": 84,
+    "changed_prompts": 0,
+    "raw": {
+      "token_f1": 0.7294095686624246,
+      "rouge_l": 0.7157340214027866,
+      "repeated_sentence": 0,
+      "generated_tokens": 17.202380952380953,
+      "stop_reasons": {
+        "eos": 84
+      },
+      "action_n": 63,
+      "action_accuracy": 0.5714285714285714,
+      "action_macro_f1": 0.2823529411764706,
+      "action_unknown": 0,
+      "action_by_category": {
+        "brake": {
+          "n": 20,
+          "accuracy": 0.25,
+          "mapped_prediction_coverage": 1.0
+        },
+        "lane_or_center": {
+          "n": 19,
+          "accuracy": 0.3684210526315789,
+          "mapped_prediction_coverage": 1.0
+        },
+        "stop_sign": {
+          "n": 12,
+          "accuracy": 1.0,
+          "mapped_prediction_coverage": 1.0
+        },
+        "traffic_light": {
+          "n": 12,
+          "accuracy": 1.0,
+          "mapped_prediction_coverage": 1.0
+        }
+      },
+      "action_by_class": {
+        "STOP": {
+          "support": 5,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4
+        },
+        "BRAKE": {
+          "support": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "CONTINUE": {
+          "support": 42,
+          "precision": 0.7209302325581395,
+          "recall": 0.7380952380952381,
+          "f1": 0.7294117647058824
+        },
+        "TURN_OR_LANE_CHANGE": {
+          "support": 12,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "action_flags": {}
+    },
+    "token_f1_by_category": {
+      "brake": 0.4852251827725997,
+      "lane_or_center": 0.585812356979405,
+      "other_planning": 0.7826412061706179,
+      "stop_sign": 1.0,
+      "traffic_light": 1.0
+    }
+  }
+}

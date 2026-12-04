@@ -1,0 +1,349 @@
+{
+  "control_predicted": {
+    "settings": {
+      "manifest": "data/manifests/planning_validation.jsonl",
+      "parent_predictions": "reports/parent_predictions_full.jsonl",
+      "context": "predicted",
+      "all_rows": true,
+      "paired_dedup": false,
+      "adapter": "checkpoints/planning-eos-control-100",
+      "model": "Qwen/Qwen2-VL-7B-Instruct",
+      "seed": 42,
+      "per_route": 12,
+      "max_new_tokens": 96,
+      "image_size": 448
+    },
+    "n": 3673,
+    "changed_prompts": 0,
+    "raw": {
+      "token_f1": 0.7429923034860082,
+      "rouge_l": 0.7309560838487421,
+      "repeated_sentence": 0.07133133678192213,
+      "generated_tokens": 23.29240402940376,
+      "stop_reasons": {
+        "eos": 3386,
+        "token_cap": 287
+      },
+      "action_n": 2528,
+      "action_accuracy": 0.6807753164556962,
+      "action_macro_f1": 0.3490765493769737,
+      "action_unknown": 3,
+      "action_by_category": {
+        "brake": {
+          "n": 632,
+          "accuracy": 0.31329113924050633,
+          "mapped_prediction_coverage": 0.995253164556962
+        },
+        "lane_or_center": {
+          "n": 632,
+          "accuracy": 0.46044303797468356,
+          "mapped_prediction_coverage": 1.0
+        },
+        "stop_sign": {
+          "n": 632,
+          "accuracy": 0.9825949367088608,
+          "mapped_prediction_coverage": 1.0
+        },
+        "traffic_light": {
+          "n": 632,
+          "accuracy": 0.9667721518987342,
+          "mapped_prediction_coverage": 1.0
+        }
+      },
+      "action_by_class": {
+        "STOP": {
+          "support": 159,
+          "precision": 0.25217391304347825,
+          "recall": 0.9119496855345912,
+          "f1": 0.39509536784741145
+        },
+        "BRAKE": {
+          "support": 145,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "CONTINUE": {
+          "support": 1876,
+          "precision": 0.8189563365282215,
+          "recall": 0.8198294243070362,
+          "f1": 0.8193926478423015
+        },
+        "TURN_OR_LANE_CHANGE": {
+          "support": 348,
+          "precision": 0.5428571428571428,
+          "recall": 0.10919540229885058,
+          "f1": 0.18181818181818182
+        }
+      },
+      "action_flags": {
+        "contradictory ego instructions": 3
+      }
+    },
+    "token_f1_by_category": {
+      "brake": 0.4040057313051518,
+      "lane_or_center": 0.6381843055535956,
+      "other_planning": 0.7327478132886522,
+      "stop_sign": 0.9778159664375627,
+      "traffic_light": 0.9705232443122361
+    }
+  },
+  "corrected_predicted": {
+    "settings": {
+      "manifest": "data/manifests/planning_validation.jsonl",
+      "parent_predictions": "reports/parent_predictions_full.jsonl",
+      "context": "predicted",
+      "all_rows": true,
+      "paired_dedup": false,
+      "adapter": "checkpoints/planning-eos-corrected-100",
+      "model": "Qwen/Qwen2-VL-7B-Instruct",
+      "seed": 42,
+      "per_route": 12,
+      "max_new_tokens": 96,
+      "image_size": 448
+    },
+    "n": 3673,
+    "changed_prompts": 0,
+    "raw": {
+      "token_f1": 0.783035536770575,
+      "rouge_l": 0.7694776805284118,
+      "repeated_sentence": 0,
+      "generated_tokens": 15.928940920228696,
+      "stop_reasons": {
+        "eos": 3673
+      },
+      "action_n": 2528,
+      "action_accuracy": 0.6665348101265823,
+      "action_macro_f1": 0.341777896157376,
+      "action_unknown": 2,
+      "action_by_category": {
+        "brake": {
+          "n": 632,
+          "accuracy": 0.2579113924050633,
+          "mapped_prediction_coverage": 1.0
+        },
+        "lane_or_center": {
+          "n": 632,
+          "accuracy": 0.4572784810126582,
+          "mapped_prediction_coverage": 0.9968354430379747
+        },
+        "stop_sign": {
+          "n": 632,
+          "accuracy": 0.9810126582278481,
+          "mapped_prediction_coverage": 1.0
+        },
+        "traffic_light": {
+          "n": 632,
+          "accuracy": 0.9699367088607594,
+          "mapped_prediction_coverage": 1.0
+        }
+      },
+      "action_by_class": {
+        "STOP": {
+          "support": 159,
+          "precision": 0.23734177215189872,
+          "recall": 0.9433962264150944,
+          "f1": 0.37926675094816686
+        },
+        "BRAKE": {
+          "support": 145,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "CONTINUE": {
+          "support": 1876,
+          "precision": 0.8226249313563976,
+          "recall": 0.7985074626865671,
+          "f1": 0.8103868001081959
+        },
+        "TURN_OR_LANE_CHANGE": {
+          "support": 348,
+          "precision": 0.5362318840579711,
+          "recall": 0.10632183908045977,
+          "f1": 0.17745803357314147
+        }
+      },
+      "action_flags": {}
+    },
+    "token_f1_by_category": {
+      "brake": 0.5145587066320736,
+      "lane_or_center": 0.6368557274429971,
+      "other_planning": 0.788579952015201,
+      "stop_sign": 0.9875274086886635,
+      "traffic_light": 0.983155438092147
+    }
+  },
+  "corrected_image": {
+    "settings": {
+      "manifest": "data/manifests/planning_validation.jsonl",
+      "parent_predictions": null,
+      "context": "image",
+      "all_rows": true,
+      "paired_dedup": false,
+      "adapter": "checkpoints/planning-image-eos-corrected-100",
+      "model": "Qwen/Qwen2-VL-7B-Instruct",
+      "seed": 42,
+      "per_route": 12,
+      "max_new_tokens": 96,
+      "image_size": 448
+    },
+    "n": 3673,
+    "changed_prompts": 0,
+    "raw": {
+      "token_f1": 0.7627141037312294,
+      "rouge_l": 0.7467660781013673,
+      "repeated_sentence": 0,
+      "generated_tokens": 17.72719847536074,
+      "stop_reasons": {
+        "eos": 3673
+      },
+      "action_n": 2528,
+      "action_accuracy": 0.714003164556962,
+      "action_macro_f1": 0.48302189901577247,
+      "action_unknown": 0,
+      "action_by_category": {
+        "brake": {
+          "n": 632,
+          "accuracy": 0.25158227848101267,
+          "mapped_prediction_coverage": 1.0
+        },
+        "lane_or_center": {
+          "n": 632,
+          "accuracy": 0.615506329113924,
+          "mapped_prediction_coverage": 1.0
+        },
+        "stop_sign": {
+          "n": 632,
+          "accuracy": 0.9889240506329114,
+          "mapped_prediction_coverage": 1.0
+        },
+        "traffic_light": {
+          "n": 632,
+          "accuracy": 1.0,
+          "mapped_prediction_coverage": 1.0
+        }
+      },
+      "action_by_class": {
+        "STOP": {
+          "support": 159,
+          "precision": 0.24644549763033174,
+          "recall": 0.9811320754716981,
+          "f1": 0.3939393939393939
+        },
+        "BRAKE": {
+          "support": 145,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "CONTINUE": {
+          "support": 1876,
+          "precision": 0.9669064748201439,
+          "recall": 0.7164179104477612,
+          "f1": 0.8230251071647275
+        },
+        "TURN_OR_LANE_CHANGE": {
+          "support": 348,
+          "precision": 0.6039603960396039,
+          "recall": 0.8764367816091954,
+          "f1": 0.7151230949589684
+        }
+      },
+      "action_flags": {}
+    },
+    "token_f1_by_category": {
+      "brake": 0.5189769788554922,
+      "lane_or_center": 0.6315598408196097,
+      "other_planning": 0.7123415539892354,
+      "stop_sign": 0.9915799899564346,
+      "traffic_light": 1.0
+    }
+  },
+  "corrected_gold": {
+    "settings": {
+      "manifest": "data/manifests/planning_validation.jsonl",
+      "parent_predictions": null,
+      "context": "gold",
+      "all_rows": true,
+      "paired_dedup": false,
+      "adapter": "checkpoints/planning-eos-corrected-100",
+      "model": "Qwen/Qwen2-VL-7B-Instruct",
+      "seed": 42,
+      "per_route": 12,
+      "max_new_tokens": 96,
+      "image_size": 448
+    },
+    "n": 3673,
+    "changed_prompts": 0,
+    "raw": {
+      "token_f1": 0.8144465652902471,
+      "rouge_l": 0.8024296457220371,
+      "repeated_sentence": 0,
+      "generated_tokens": 15.813231690716036,
+      "stop_reasons": {
+        "eos": 3673
+      },
+      "action_n": 2528,
+      "action_accuracy": 0.7147943037974683,
+      "action_macro_f1": 0.42784070408599195,
+      "action_unknown": 0,
+      "action_by_category": {
+        "brake": {
+          "n": 632,
+          "accuracy": 0.24050632911392406,
+          "mapped_prediction_coverage": 1.0
+        },
+        "lane_or_center": {
+          "n": 632,
+          "accuracy": 0.6186708860759493,
+          "mapped_prediction_coverage": 1.0
+        },
+        "stop_sign": {
+          "n": 632,
+          "accuracy": 1.0,
+          "mapped_prediction_coverage": 1.0
+        },
+        "traffic_light": {
+          "n": 632,
+          "accuracy": 1.0,
+          "mapped_prediction_coverage": 1.0
+        }
+      },
+      "action_by_class": {
+        "STOP": {
+          "support": 159,
+          "precision": 0.24882629107981222,
+          "recall": 1.0,
+          "f1": 0.39849624060150374
+        },
+        "BRAKE": {
+          "support": 145,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "CONTINUE": {
+          "support": 1876,
+          "precision": 0.8647586980920314,
+          "recall": 0.8214285714285714,
+          "f1": 0.8425369054127939
+        },
+        "TURN_OR_LANE_CHANGE": {
+          "support": 348,
+          "precision": 1.0,
+          "recall": 0.3074712643678161,
+          "f1": 0.47032967032967027
+        }
+      },
+      "action_flags": {}
+    },
+    "token_f1_by_category": {
+      "brake": 0.5219027257751564,
+      "lane_or_center": 0.7304913471534275,
+      "other_planning": 0.8202508955967752,
+      "stop_sign": 0.9948764315852924,
+      "traffic_light": 1.0
+    }
+  }
+}
