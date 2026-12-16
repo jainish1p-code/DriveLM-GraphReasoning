@@ -1,0 +1,216 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,graphicx}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Better Evidence, Better Driving Decisions?},pdfauthor={Jainish Patel}}
+\definecolor{petrol}{HTML}{15564D}
+\definecolor{ochre}{HTML}{A75820}
+\newcommand{\repo}{https://github.com/jainish1p-code/DriveLM-GraphReasoning}
+\newcommand{\revision}{61257b3d39dcbc0d8a25b6714b0f751c8106a95f}
+\newcommand{\artifact}[2]{\href{\repo/blob/\revision/#1}{#2}}
+\InputIfFileExists{video_link.tex}{}{}
+
+\title{Better Evidence, Better Driving Decisions?\\
+Evaluating Graph-Linked Context on DriveLM-CARLA}
+\author{\IEEEauthorblockN{Jainish Patel}
+\IEEEauthorblockA{CMPE 249 Final Project\\
+\href{\repo}{GitHub repository}
+\ifdefined\videolink
+\enspace $\cdot$ \enspace \href{\videolink}{Project video}
+\else
+\enspace $\cdot$ \enspace \artifact{reports/driveLM_graph_context_demo.gif}{Supplementary animated demo}
+\fi}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Graph-linked questions can give a vision-language model explicit evidence for a driving decision. We test whether that evidence improves the action expressed in the answer when the model must generate its own supporting answers. We fine-tune Qwen2-VL-7B-Instruct on one DriveLM-CARLA scenario and compare image-only planning with a shared context planner supplied with either model-generated or dataset reference answers to the same linked questions. The route-disjoint validation split contains 3,673 planning questions, of which 2,528 are scored for action agreement using a contradiction-aware ruleset. Generated evidence increases mean Token F1 from 0.763 to 0.783 while decreasing action agreement from 71.4\% to 66.7\%. It repairs 206 baseline errors and introduces 326 new ones. Dataset evidence raises Token F1 to 0.814 and yields two additional correct action labels relative to image-only. An upstream training ablation improves exact parent-answer matches from 178 to 219 out of 284 without changing any of 63 scored downstream action labels. Matched examples show recovery and regression when the planner receives generated evidence about a stop sign. In this offline benchmark, gains in textual agreement come apart from gains in action agreement.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Driving visual question answering, vision-language models, graph context, action agreement, CARLA
+\end{IEEEkeywords}
+
+\section{Introduction}
+An answer to a driving question can sound plausible while recommending the wrong action. A model may recognize a stop sign and still infer that the vehicle has already cleared it. Computing a separate answer about the sign makes that inference inspectable and gives the planner another input. The effect on the decision depends on what the planner does with that input.
+
+We ask whether graph-linked questions improve the action agreement of a vision-language model on held-out driving frames. We compare a front image and target question alone, the same inputs plus generated answers to linked questions, and the same inputs plus dataset answers to those questions. The gold and generated conditions share a planning adapter, allowing a direct test of the parent-answer source with the graph and model held fixed.
+
+Our contribution is an evaluation of the gap between wording and decision agreement. We measure both on the same aligned questions, count individual action recoveries and regressions, and test whether better upstream answers transfer to actions when the planner is fixed. The study covers offline question answering in one simulated scenario. Its conclusions concern agreement with dataset references.
+
+\section{Related Work}
+DriveLM formulates driving as graph visual question answering, linking perception, prediction, and planning questions and introducing DriveLM-Agent as a baseline \cite{drivelm}. The CARLA release pairs annotations with images collected using the PDM-Lite rule-based expert \cite{drivelm,carla_release}. CARLA also supports evaluation of systems that interact with the simulator \cite{carla}. LMDrive, for example, reports language-guided closed-loop driving with sensor inputs and instructions \cite{lmdrive}. Our comparison isolates evidence supplied to a planning answerer on fixed frames.
+
+Qwen2-VL provides the pretrained image-and-text model \cite{qwen}. We use QLoRA to adapt it under a single-GPU training budget \cite{qlora}. ROUGE-L scores longest common subsequence overlap \cite{rouge}. We also measure action agreement because a single negation can reverse a decision while leaving most words unchanged.
+
+\section{Methodology and System Architecture}
+\subsection{Data and split}
+The project began with an audit of the downloaded DriveLM-nuScenes training annotations. The 377,956 processed QA records had null values in the inspected graph fields. We moved to the CARLA release to use published links. This observation applies to the audited data snapshot.
+
+We use the \texttt{AccidentTwoWays} scenario in Town13. We split by base route, assigning every repetition of a route to the same partition (Table~\ref{tab:split}). Each example uses the front-camera frame and one dataset-provided planning question. A frame can contribute several examples and several action labels, each linked to a different target question. The manifest resolves direct parent nodes within the same frame from the serialized \texttt{con\_down} references. Those nodes may include planning as well as perception and prediction. We preserve the supplied parent order and use a one-hop neighborhood.
+
+\begin{table}[t]
+\caption{Route-group split for the Town13 scenario.}
+\label{tab:split}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Partition & Route groups & Frames & Planning QA \\
+\midrule
+Train & 21 & 2,098 & 12,526 \\
+Validation & 7 & 632 & 3,673 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\input{figures/pipeline}
+\caption{Evidence conditions for a planning question. The generated and gold branches share a context-trained planner and use the same graph-selected questions. The image-only baseline uses a separately trained adapter. All three produce free-form text.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Adapters and inference}
+Figure~\ref{fig:pipeline} shows the comparison. We adapt the published Qwen2-VL-7B-Instruct checkpoint with rank-16 adapters on the 4-bit NF4 base and use bfloat16 compute. The image-only adapter learns from frames and target questions. The context adapter learns from these inputs with reference parent QA added. At validation time, the predicted condition reuses the context adapter and supplies generated parent answers from a separate image-and-question adapter. The oracle supplies the dataset answers to the same parent questions. This tests sensitivity to the source of context, including the change in input distribution at inference after training the context adapter on gold answers.
+
+The main planning adapters use 100 optimizer steps. They supervise the assistant answer through its first end-of-sequence (EOS) token and mask the prompt. Evaluation requests a 448-pixel image size, uses deterministic decoding, and caps generation at 96 tokens. The fixed-mask image-only training log recorded a 10.14\,GiB peak PyTorch allocation on one A100 40\,GB. The predicted branch requires upstream generation for linked answers in addition to the final planning pass. End-to-end latency was outside the measurement protocol.
+
+\subsection{Metrics}
+Token F1 uses multiset overlap over lowercased alphanumeric tokens. ROUGE-L uses the longest common subsequence over the same tokens. Both use the harmonic mean of precision and recall per question, averaged over 3,673 validation questions.
+
+The four direct-action templates cover braking, lane or center deviation, stop signs, and traffic lights. They occur once per validation frame, giving 2,528 action questions. A category-aware ruleset maps references and predictions to \textsc{Stop}, \textsc{Brake}, \textsc{Continue}, or \textsc{Turn/Lane Change}. The prediction audit checks explicit negation and marks detected contradictory or unresolved conditional instructions as unknown when appropriate. Unknown predictions count as errors. Accuracy measures agreement over the full action subset. Macro-F1 averages across the four action classes. These are question-level scores against the benchmark reference, with \textsc{Brake} as an action label distinct from the braking question category.
+
+\section{Experiments, Baselines, and Ablations}
+\subsection{Evidence source}
+Table~\ref{tab:main} reports the main experiments. Relative to the image-only baseline, predicted parents improve Token F1 by 0.020 and lose 120 correct actions. Gold parents improve Token F1 by 0.052 and add two correct actions. With gold context, 217 image-only errors become correct and 215 correct answers become errors. The comparison between gold and predicted parents on the shared context adapter shows a 122-answer advantage for gold. The image-only comparison evaluates two trained configurations and includes the effect of changing the planner's training inputs.
+
+\begin{table}[t]
+\caption{Fixed-mask planning benchmark. Text scores use 3,673 questions. Action scores use the same 2,528 direct-action questions in each condition.}
+\label{tab:main}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Evidence & Token F1 & ROUGE-L & Acc. (\%) & Macro-F1 \\
+\midrule
+Image only & 0.763 & 0.747 & 71.4 & 0.483 \\
+Predicted & 0.783 & 0.769 & 66.7 & 0.342 \\
+Gold & 0.814 & 0.802 & 71.5 & 0.428 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\input{figures/category_scores}
+\caption{Action accuracy by question category with 632 examples each. Lane and center-deviation questions account for 100 of the 120 net losses from using generated evidence relative to the image-only configuration.}
+\label{fig:category}
+\end{figure}
+
+Figure~\ref{fig:category} shows where the change occurs. Predicted context reduces lane and center-deviation agreement from 389 to 289 correct, while the braking question category rises from 159 to 163 correct. Traffic-light agreement is high across runs, but the validation references all describe a light that does not affect the ego vehicle. This category therefore provides limited evidence about handling active traffic signals.
+
+\subsection{Confidence filtering}
+We test evidence selection with the earlier, original-mask planner. The confidence proxy is the mean conditional log probability of the generated answer tokens as scored by the parent predictor. Top-4 retains up to four answers per target and restores their original graph order. The threshold gate retains answers with a mean log probability of at least $-0.169968$, the observed lower-quartile cutoff. The comparison evaluates the same action questions with the same audit.
+
+\begin{table}[t]
+\caption{Exploratory filtering with the earlier original-mask planner. The fixed-mask benchmark uses a separate training run.}
+\label{tab:filter}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Parent selection & Token F1 & ROUGE-L & Acc. (\%) & Macro-F1 \\
+\midrule
+All parents & 0.442 & 0.440 & 61.9 & 0.389 \\
+Top-4 & 0.461 & 0.457 & 65.6 & 0.468 \\
+Threshold gate & 0.469 & 0.464 & 59.7 & 0.435 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Top-4 yields 93 additional correct actions, all on braking questions. The threshold gate loses 55 correct actions while achieving the best text scores of the three filtering arms. Model likelihood measures how typical the answer is under the model and leaves its factual correctness unverified. These historical results motivate testing filtering with the corrected checkpoints on a separately tuned split.
+
+\subsection{EOS supervision and upstream transfer}
+Holding the cached generated parents fixed, we compare earlier and corrected 100-step context planners. The detected repeated-sentence rate falls from 7.1\% to 0\%, and the number of answers ending at EOS rises from 3,386 to 3,673. Token F1 rises from 0.743 to 0.783 while action accuracy moves from 68.1\% to 66.7\%. The corrected planner stops more reliably, while action agreement declines in this comparison.
+
+To test upstream transfer, we train two 100-step parent predictors on the same nonblank training rows and vary the assistant-token mask, including EOS supervision. We sample 12 target questions per held-out route group, for 84 planning questions requiring 284 unique parent QA predictions. Both arms use the same corrected downstream adapter. Parent exact match increases from 178/284 to 219/284, while planning Token F1 moves from 0.734 to 0.729. All 63 audited action labels remain identical, and 36 agree with the reference in each arm. This pilot tests a specific upstream training intervention under a fixed planner.
+
+\section{Failure Analysis, Negative Results, and Limitations}
+\subsection{Evidence can recover or reverse an action}
+Figure~\ref{fig:cases} and Table~\ref{tab:cases} show two frames from the same route repetition with the same stop-sign planning question and reference action. Both targets have one direct parent, which asks whether a stop sign affects the ego vehicle. In Frame~0010, the generated parent opens by saying the sign has yet to be cleared. The downstream prediction changes from the image-only \textsc{Continue} to \textsc{Stop}, in agreement with the reference. The full generated parent also contains later denials, so this example shows a successful output despite conflicting evidence.
+
+In Frame~0015, the generated parent opens by saying the sign has already been cleared. The predicted-context planner echoes that premise and receives \textsc{Continue}. Under gold context, the same planner receives evidence that the sign still applies and outputs \textsc{Stop}. This paired contrast illustrates propagation of a mistaken premise through the prompt. The two selected examples illustrate individual outcomes. The paired counts in Section~IV give the overall frequency of changes.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{.49\columnwidth}\centering
+\includegraphics[width=\linewidth]{figures/recovery_front.jpg}\\
+\footnotesize (a) Frame 0010
+\end{minipage}\hfill
+\begin{minipage}{.49\columnwidth}\centering
+\includegraphics[width=\linewidth]{figures/regression_same_question_front.jpg}\\
+\footnotesize (b) Frame 0015
+\end{minipage}
+\caption{Original front-camera images from held-out \texttt{Route23\_Rep0}. Table~\ref{tab:cases} gives their corresponding planning outputs.}
+\label{fig:cases}
+\end{figure}
+
+\begin{table}[t]
+\caption{Matched cases for the question What should the ego vehicle do based on the stop sign?}
+\label{tab:cases}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccc}
+\toprule
+Frame & Reference & Image only & Predicted & Gold \\
+\midrule
+0010 & Stop & Continue & Stop & Stop \\
+0015 & Stop & Stop & Continue & Stop \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Limits of the evidence}
+Across all three corrected planning runs, none of the 145 reference \textsc{Brake} labels are recovered as \textsc{Brake}. The image-only and gold runs map all 145 to \textsc{Stop}, and predicted context maps 140 to \textsc{Stop} and five to \textsc{Continue}. This confusion shows how the distinction between stopping and decelerating matters for action scoring. It also highlights the need for human validation of a rule-based evaluator that compresses nuanced or conditional instructions into one class.
+
+The study covers one scenario in one simulator town with seven validation route groups and a single training run per configuration in the main benchmark. Questions on the same route are correlated, and results are reported descriptively. Graph links and target questions come from annotations at evaluation time. A deployed system would also have to select questions and evidence, track state over time, and convert plans into control. Simulator domain shift, closed-loop performance, real-time latency, and on-road safety require separate tests. The clean parent-predictor pilot uses a small subset and tests a specific intervention at that scale.
+
+\section{Conclusion and Future Work}
+On the held-out DriveLM-CARLA scenario, generated parent answers improve text overlap and reduce action agreement. Gold evidence improves text agreement further with little net change in the number of correct actions. The matched upstream pilot shows that a gain in parent-answer accuracy can leave downstream decisions unchanged at the tested scale.
+
+A follow-up can hold the frame, planner, and parent order fixed while replacing one generated parent answer at a time with its reference. Counting recoveries by parent type across routes would estimate which evidence errors most often alter the action. Repeating the test across scenarios and auditing the extracted action labels by hand would strengthen the link between language outputs and driving decisions.
+
+\newpage
+\noindent\textbf{Reproducibility.}
+The repository provides the \artifact{scripts/run_carla_full_eos.sh}{full-run launcher}, \artifact{reports/carla_eos_full/comparison.json}{fixed-mask results},
+\artifact{reports/filtering/audited_comparison.json}{filtering audit},
+\artifact{reports/carla_parent_eos_pilot_clean/planning_paired_effect.json}{paired pilot results},
+and \artifact{reports/presentation_validation_cases/cases.json}{case transcripts}.
+
+\begin{thebibliography}{00}
+\bibitem{drivelm}
+C. Sima \emph{et al.}, \emph{DriveLM: Driving with Graph Visual Question Answering}, European Conf. Computer Vision (ECCV), 2024, doi: \href{https://doi.org/10.1007/978-3-031-72943-0_15}{10.1007/978-3-031-72943-0\_15}.
+
+\bibitem{carla_release}
+OpenDriveLab, \emph{DriveLM-CARLA data and PDM-Lite}. \href{https://github.com/OpenDriveLab/DriveLM/tree/DriveLM-CARLA}{[Online]}.
+
+\bibitem{carla}
+A. Dosovitskiy, G. Ros, F. Codevilla, A. Lopez, and V. Koltun, \emph{CARLA: An Open Urban Driving Simulator}, Conf. Robot Learning (CoRL), PMLR, vol. 78, 2017, pp. 1--16. \href{https://proceedings.mlr.press/v78/dosovitskiy17a.html}{[Online]}.
+
+\bibitem{lmdrive}
+H. Shao, Y. Hu, L. Wang, S. L. Waslander, Y. Liu, and H. Li, \emph{LMDrive: Closed-Loop End-to-End Driving with Large Language Models}, arXiv:2312.07488, 2023. \href{https://arxiv.org/abs/2312.07488}{[Online]}.
+
+\bibitem{qwen}
+P. Wang \emph{et al.}, \emph{Qwen2-VL: Enhancing Vision-Language Model's Perception of the World at Any Resolution}, arXiv:2409.12191, 2024. \href{https://arxiv.org/abs/2409.12191}{[Online]}.
+
+\bibitem{qlora}
+T. Dettmers, A. Pagnoni, A. Holtzman, and L. Zettlemoyer, \emph{QLoRA: Efficient Finetuning of Quantized LLMs}, Advances in Neural Information Processing Systems (NeurIPS), vol. 36, 2023. \href{https://proceedings.neurips.cc/paper_files/paper/2023/hash/1feb87871436031bdc0f2beaa62a049b-Abstract.html}{[Online]}.
+
+\bibitem{rouge}
+C.-Y. Lin, \emph{ROUGE: A Package for Automatic Evaluation of Summaries}, Text Summarization Branches Out, Association for Computational Linguistics, 2004, pp. 74--81. \href{https://aclanthology.org/W04-1013/}{[Online]}.
+\end{thebibliography}
+\end{document}

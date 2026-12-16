@@ -51,6 +51,7 @@ references in one CARLA scenario.
 
 ### Artifacts and reproducibility
 
+- [Final report (PDF)](reports/carla_final_paper/DriveLM_CARLA_Final_Report.pdf) and [LaTeX source (ZIP)](reports/carla_final_paper/DriveLM_CARLA_LaTeX_Source.zip)
 - [Final presentation (16 slides)](reports/DriveLM_Presentation_Updated.pptx)
 - [Full fixed-mask comparison](reports/carla_eos_full/comparison.json)
 - [Matched parent-predictor pilot](reports/carla_parent_eos_pilot_clean/parent_comparison.json) and [paired planning outcomes](reports/carla_parent_eos_pilot_clean/planning_paired_effect.json)

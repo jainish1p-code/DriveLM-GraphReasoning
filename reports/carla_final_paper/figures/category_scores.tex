@@ -1,0 +1,20 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth,height=4.8cm,
+  ybar=1.1pt,bar width=5pt,
+  ymin=0,ymax=105,ytick={0,25,50,75,100},
+  ylabel={Action accuracy (\%)},
+  symbolic x coords={Brake,Lane,Sign,Light},
+  xtick=data,xticklabels={Braking,Lane/center,Stop sign,Traffic light},
+  enlarge x limits=.15,
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize}, ylabel shift=-3pt,
+  ymajorgrids, grid style={black!13},
+  legend style={font=\scriptsize, at={(.5,1.15)},anchor=south,legend columns=3,draw=none},
+]
+\addplot+[draw=petrol!88,fill=petrol!18] coordinates {(Brake,25.1582) (Lane,61.5506) (Sign,98.8924) (Light,100)};
+\addplot+[draw=ochre!90!black,fill=ochre!63] coordinates {(Brake,25.7911) (Lane,45.7278) (Sign,98.1013) (Light,96.9937)};
+\addplot+[draw=petrol!96,fill=petrol!77] coordinates {(Brake,24.0506) (Lane,61.8671) (Sign,100) (Light,100)};
+\legend{Image only,Predicted,Gold}
+\end{axis}
+\end{tikzpicture}

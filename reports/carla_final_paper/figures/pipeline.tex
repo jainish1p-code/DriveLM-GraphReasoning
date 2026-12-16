@@ -1,0 +1,20 @@
+\begin{tikzpicture}[
+  box/.style={draw=petrol!65, rounded corners=2pt, align=center, minimum height=8mm, inner sep=3pt, font=\footnotesize},
+  arrow/.style={-{Latex[length=1.7mm]}, draw=petrol!82, semithick}
+]
+\node[box,fill=petrol!7,text width=27mm] (input) at (0,0) {Front-camera frame\\and target question};
+\node[box,fill=petrol!7,text width=29mm] (graph) at (0,-1.55) {Dataset graph\\selects direct parents};
+\node[box,text width=36mm] (image) at (4.2,0) {Image-only adapter};
+\node[box,fill=ochre!12,text width=36mm] (pred) at (4.2,-1.07) {Parent predictor answers\\linked questions from frame};
+\node[box,fill=petrol!7,text width=36mm] (gold) at (4.2,-2.15) {Dataset supplies answers\\to the same linked questions};
+\node[box,fill=petrol!7,text width=30mm] (context) at (8.5,-1.55) {Shared context adapter\\frame, target, parent QA};
+\node[box,text width=28mm] (output) at (13,-.55) {Free-text answer\\Text and action scores};
+\draw[arrow] (input.east) -- (image.west);
+\draw[arrow] (input.south east) -- ++(.40,0) |- (pred.west);
+\draw[arrow] (graph.north east) -- ++(.68,0) |- (pred.south west);
+\draw[arrow] (graph.south east) -- ++(.68,0) |- (gold.west);
+\draw[arrow] (pred.east) -- (context.north west);
+\draw[arrow] (gold.east) -- (context.south west);
+\draw[arrow] (image.east) -- ++(4.4,0) |- (output.north west);
+\draw[arrow] (context.east) -- ++(.6,0) |- (output.south west);
+\end{tikzpicture}
